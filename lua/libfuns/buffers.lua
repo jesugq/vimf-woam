@@ -14,6 +14,47 @@ do
     return lines
   end
 
+  local function cwd_path(name)
+    return vim.fs.joinpath(vim.fn.getcwd(), name)
+  end
+
+  FUNCTION.buffer_open = function()
+    local files = { 'inbox.md', 'daily.md' }
+    local paths = {}
+    local missing = {}
+
+    for _, name in ipairs(files) do
+      local path = cwd_path(name)
+      local stat = vim.uv.fs_stat(path)
+      if stat and stat.type == 'file' then
+        paths[#paths + 1] = path
+      else
+        missing[#missing + 1] = name
+      end
+    end
+
+    if #missing > 0 then
+      vim.notify('Missing: ' .. table.concat(missing, ', '), vim.log.levels.WARN, { title = 'Buffer Open' })
+      return
+    end
+
+    for _, path in ipairs(paths) do
+      vim.cmd.edit(vim.fn.fnameescape(path))
+    end
+  end
+
+  FUNCTION.buffer_prompt = function()
+    local name = 'prompt.md'
+    local path = cwd_path(name)
+
+    if vim.uv.fs_stat(path) then
+      vim.notify('Already exists: ' .. name, vim.log.levels.WARN, { title = 'Buffer Prompt' })
+      return
+    end
+
+    vim.cmd.edit(vim.fn.fnameescape(path))
+  end
+
   FUNCTION.buffer_delete = function()
     vim.cmd('normal! ggVGD')
   end
