@@ -18,24 +18,36 @@ do
     return vim.fs.joinpath(vim.fn.getcwd(), name)
   end
 
-  FUNCTION.buffer_open = function()
-    local files = { 'inbox.md', 'daily.md' }
+  local function open_cwd_files(files, title)
     local paths = {}
-    local missing = {}
+    local to_create = {}
+    local invalid = {}
 
     for _, name in ipairs(files) do
       local path = cwd_path(name)
       local stat = vim.uv.fs_stat(path)
-      if stat and stat.type == 'file' then
-        paths[#paths + 1] = path
+      if stat then
+        if stat.type == 'file' then
+          paths[#paths + 1] = path
+        else
+          invalid[#invalid + 1] = name
+        end
       else
-        missing[#missing + 1] = name
+        to_create[#to_create + 1] = { name = name, path = path }
+        paths[#paths + 1] = path
       end
     end
 
-    if #missing > 0 then
-      vim.notify('Missing: ' .. table.concat(missing, ', '), vim.log.levels.WARN, { title = 'Buffer Open' })
+    if #invalid > 0 then
+      vim.notify('Not a file: ' .. table.concat(invalid, ', '), vim.log.levels.WARN, { title = title })
       return
+    end
+
+    for _, item in ipairs(to_create) do
+      if vim.fn.writefile({}, item.path) ~= 0 then
+        vim.notify('Could not create: ' .. item.name, vim.log.levels.ERROR, { title = title })
+        return
+      end
     end
 
     for _, path in ipairs(paths) do
@@ -43,16 +55,22 @@ do
     end
   end
 
-  FUNCTION.buffer_prompt = function()
-    local name = 'prompt.md'
-    local path = cwd_path(name)
+  FUNCTION.buffer_open = function()
+    open_cwd_files({ 'inbox.md', 'daily.md' }, 'Buffer Open')
+  end
 
-    if vim.uv.fs_stat(path) then
-      vim.notify('Already exists: ' .. name, vim.log.levels.WARN, { title = 'Buffer Prompt' })
+  FUNCTION.buffer_prompt = function()
+    open_cwd_files({ 'prompt.md' }, 'Buffer Prompt')
+  end
+
+  FUNCTION.buffer_index = function()
+    local root = vim.fs.basename(vim.fs.normalize(vim.fn.getcwd()))
+    if root == '' then
+      vim.notify('Missing root folder name', vim.log.levels.WARN, { title = 'Buffer Index' })
       return
     end
 
-    vim.cmd.edit(vim.fn.fnameescape(path))
+    open_cwd_files({ '-' .. root .. '.md' }, 'Buffer Index')
   end
 
   FUNCTION.buffer_delete = function()

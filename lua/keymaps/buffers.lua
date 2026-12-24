@@ -6,6 +6,7 @@ do
   vim.keymap.set('n', '<leader>bn', function() buffers.buffer_new() end, { desc = '[b]uffer [n]ew' })
   vim.keymap.set('n', '<leader>bo', function() buffers.buffer_open() end, { desc = '[b]uffer [o]pen' })
   vim.keymap.set('n', '<leader>bp', function() buffers.buffer_prompt() end, { desc = '[b]uffer [p]rompt' })
+  vim.keymap.set('n', '<leader>bi', function() buffers.buffer_index() end, { desc = '[b]uffer [i]ndex' })
   vim.keymap.set('n', '<leader>bs', function() vim.cmd('w') end, { desc = '[b]uffer [s]ave' })
   vim.keymap.set('n', '<leader>bd', function() buffers.buffer_delete() end, { desc = '[b]uffer [d]elete' })
   vim.keymap.set('n', '<leader>by', function() buffers.buffer_yank() end, { desc = '[b]uffer [y]ank' })
