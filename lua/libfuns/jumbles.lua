@@ -1,6 +1,11 @@
 do
   local FUNCTION = {}
 
+  FUNCTION.jumble_close = function()
+    vim.cmd('%bwipeout')
+    vim.cmd('Dashboard')
+  end
+
   FUNCTION.jumble_wrap = function()
     local new_state = not vim.o.wrap
 
