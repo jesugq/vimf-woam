@@ -14,7 +14,7 @@ do
     local buf = vim.api.nvim_win_call(win, function()
       return vim.fn.bufnr('#')
     end)
-    if buf < 1 or not vim.api.nvim_buf_is_valid(buf) then
+    if buf < 1 or buf == vim.api.nvim_win_get_buf(win) or not vim.api.nvim_buf_is_valid(buf) then
       return ''
     end
 
