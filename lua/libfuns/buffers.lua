@@ -56,7 +56,7 @@ do
   end
 
   FUNCTION.buffer_open = function()
-    open_cwd_files({ 'inbox.md', 'daily.md' }, 'Buffer Open')
+    open_cwd_files({ 'stash.md', 'inbox.md' }, 'Buffer Open')
   end
 
   FUNCTION.buffer_prompt = function()
