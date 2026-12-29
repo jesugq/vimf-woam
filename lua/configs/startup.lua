@@ -30,7 +30,6 @@ do
   vim.g.loaded_matchparen = 1
 
   -- cursor
-  vim.opt.guicursor = 'a:block'
   vim.o.number = true
   vim.o.cursorline = true
   vim.o.scrolloff = 0
